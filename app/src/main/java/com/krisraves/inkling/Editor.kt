@@ -9,7 +9,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -113,7 +115,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke as DStroke
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -257,11 +261,18 @@ fun EraserIcon() {
     }
 }
 
+/** One color in the row under the canvas: a shared pen slot, a palette color, or the current one-off color. */
+private data class Slot(val color: Int, val kind: String, val index: Int)
+
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SketchTab(st: SketchState) {
     val ctx = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     val idea = st.idea
     var picker by remember { mutableStateOf(false) }
+    var bgPicker by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<Slot?>(null) }
     Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp)) {
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
@@ -274,7 +285,12 @@ fun SketchTab(st: SketchState) {
             ToolBtn(false, "Undo", enabled = idea.strokes.isNotEmpty(), onClick = { st.undo() }) { Icon(Icons.AutoMirrored.Filled.Undo, "Undo") }
             ToolBtn(false, "Redo", enabled = st.redo.isNotEmpty(), onClick = { st.redoOne() }) { Icon(Icons.AutoMirrored.Filled.Redo, "Redo") }
             ToolBtn(false, "Clear page", onClick = { if (st.clear()) toast(ctx, "Page cleared. Undo brings it back.") }) { Icon(Icons.Filled.Delete, "Clear page") }
-            ToolBtn(false, "Switch paper", onClick = { st.togglePaper() }) { Icon(Icons.Filled.InvertColors, "Switch paper color") }
+            ToolBtn(false, "Background color", onClick = { bgPicker = true }) {
+                Box(
+                    Modifier.size(24.dp).clip(RoundedCornerShape(6.dp)).background(Color(paperColor(idea.paper)))
+                        .border(2.dp, LocalContentColor.current, RoundedCornerShape(6.dp))
+                )
+            }
         }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
             val w = minOf(maxWidth, maxHeight * 0.75f)
@@ -289,19 +305,29 @@ fun SketchTab(st: SketchState) {
                 value = st.size, onValueChange = { st.size = it }, valueRange = 1f..40f, modifier = Modifier.width(100.dp),
                 colors = SliderDefaults.colors(thumbColor = Hl, activeTrackColor = Hl, inactiveTrackColor = Line),
             )
-            val colors = remember(idea.palette.toList(), st.color) {
-                val pal = idea.palette.map { it.color }.filter { it !in PRESET }
-                val all = (pal + PRESET).distinct()
-                if (st.color in all) all else listOf(st.color) + all
+            val slots = remember(idea.palette.toList(), Store.pens.toList(), st.color) {
+                val pens = Store.pens.mapIndexed { i, c -> Slot(c, "pen", i) }
+                val pal = idea.palette.mapIndexedNotNull { i, s -> if (s.color in Store.pens) null else Slot(s.color, "palette", i) }
+                    .distinctBy { it.color }
+                val all = pal + pens
+                if (all.any { it.color == st.color }) all else listOf(Slot(st.color, "current", -1)) + all
             }
             LazyRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)) {
-                items(colors) { c ->
-                    val on = c == st.color
+                items(slots) { slot ->
+                    val on = slot.color == st.color
                     Box(
                         Modifier.size(34.dp)
                             .border(if (on) 3.dp else 2.dp, if (on) Hl else Color(0xFF3A3640), CircleShape)
-                            .padding(if (on) 4.dp else 2.dp).clip(CircleShape).background(Color(c))
-                            .clickable { st.color = c; if (st.tool == "eraser") st.tool = "pen" }
+                            .padding(if (on) 4.dp else 2.dp).clip(CircleShape).background(Color(slot.color))
+                            .combinedClickable(
+                                onClickLabel = "Use color",
+                                onLongClickLabel = "Change this color",
+                                onClick = { st.color = slot.color; if (st.tool == "eraser") st.tool = "pen" },
+                                onLongClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    editing = slot
+                                },
+                            )
                     )
                 }
                 item {
@@ -315,6 +341,24 @@ fun SketchTab(st: SketchState) {
         }
     }
     if (picker) ColorPickerDialog(st.color, onPick = { st.color = it; if (st.tool == "eraser") st.tool = "pen"; picker = false }, onDismiss = { picker = false })
+    if (bgPicker) ColorPickerDialog(
+        paperColor(idea.paper), title = "Background color", presets = BG_PRESETS,
+        onPick = { st.setPaper(it); bgPicker = false }, onDismiss = { bgPicker = false },
+    )
+    val ed = editing
+    if (ed != null) ColorPickerDialog(
+        ed.color, title = "Change this color",
+        onPick = { c ->
+            when (ed.kind) {
+                "pen" -> if (ed.index in Store.pens.indices) { Store.pens[ed.index] = c; Store.savePens() }
+                "palette" -> if (ed.index in idea.palette.indices) { idea.palette[ed.index] = idea.palette[ed.index].copy(color = c); idea.touch() }
+            }
+            st.color = c
+            if (st.tool == "eraser") st.tool = "pen"
+            editing = null
+        },
+        onDismiss = { editing = null },
+    )
 }
 
 /* ------------------------------ Notes ------------------------------ */
@@ -651,7 +695,13 @@ fun ColorsTab(idea: Idea) {
 fun hex(c: Int) = String.format("#%06X", c and 0xFFFFFF)
 
 @Composable
-fun ColorPickerDialog(initial: Int, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
+fun ColorPickerDialog(
+    initial: Int,
+    onPick: (Int) -> Unit,
+    onDismiss: () -> Unit,
+    title: String = "Pick a color",
+    presets: List<Int> = emptyList(),
+) {
     val hsv = remember { FloatArray(3).also { android.graphics.Color.colorToHSV(initial, it) } }
     var h by remember { mutableFloatStateOf(hsv[0]) }
     var s by remember { mutableFloatStateOf(hsv[1]) }
@@ -660,9 +710,22 @@ fun ColorPickerDialog(initial: Int, onPick: (Int) -> Unit, onDismiss: () -> Unit
     var hexText by remember(color) { mutableStateOf(hex(color)) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Pick a color") },
+        title = { Text(title) },
         text = {
             Column {
+                if (presets.isNotEmpty()) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
+                        items(presets) { p ->
+                            Box(
+                                Modifier.size(32.dp).clip(CircleShape).background(Color(p))
+                                    .border(2.dp, if (p == color) Hl else Color(0xFF3A3640), CircleShape)
+                                    .clickable {
+                                        val out = FloatArray(3); android.graphics.Color.colorToHSV(p, out); h = out[0]; s = out[1]; v = out[2]
+                                    }
+                            )
+                        }
+                    }
+                }
                 Box(Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(14.dp)).background(Color(color)))
                 PickerSlider("Hue", h, 0f..360f, GBrush.horizontalGradient((0..6).map { Color(android.graphics.Color.HSVToColor(floatArrayOf(it * 60f, 1f, 1f))) })) { h = it }
                 PickerSlider("Saturation", s, 0f..1f, GBrush.horizontalGradient(listOf(Color(android.graphics.Color.HSVToColor(floatArrayOf(h, 0f, v))), Color(android.graphics.Color.HSVToColor(floatArrayOf(h, 1f, v)))))) { s = it }

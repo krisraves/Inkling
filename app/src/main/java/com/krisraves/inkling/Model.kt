@@ -140,9 +140,22 @@ object Store {
     fun thumb(id: String) = File(thumbsDir, "$id.png")
     fun photo(name: String) = File(photosDir, name)
 
+    /** The row of pen colors under the canvas. Shared by every idea; hold one to change it. */
+    val pens = mutableStateListOf<Int>()
+    private val pensFile get() = File(root, "pens.json")
+
     fun init(filesDir: File) {
         if (ready) return
         root = filesDir; ready = true; load()
+        val saved = runCatching { JSONArray(pensFile.readText()) }.getOrNull()
+        pens.clear()
+        if (saved != null && saved.length() > 0) for (k in 0 until saved.length()) pens.add(saved.getInt(k))
+        else pens.addAll(PRESET)
+    }
+
+    fun savePens() {
+        val json = JSONArray().also { a -> pens.forEach { a.put(it) } }.toString()
+        io.execute { runCatching { pensFile.writeText(json) } }
     }
 
     fun load() {

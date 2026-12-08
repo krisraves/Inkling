@@ -84,14 +84,14 @@ fun importPhoto(ctx: Context, uri: Uri): String? = runCatching {
 fun writeThumb(idea: Idea) {
     val f = Store.thumb(idea.id)
     if (!idea.hasSketch()) { f.delete(); idea.thumbRev++; return }
-    val bmp = Pen.render(idea.strokes, 300, 400, PAPER[idea.paper])
+    val bmp = Pen.render(idea.strokes, 300, 400, paperColor(idea.paper))
     runCatching { f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) } }
     bmp.recycle()
     idea.thumbRev++
 }
 
 fun saveSketchToGallery(ctx: Context, idea: Idea): Boolean = runCatching {
-    val bmp = Pen.render(idea.strokes, CW.toInt(), CH.toInt(), PAPER[idea.paper])
+    val bmp = Pen.render(idea.strokes, CW.toInt(), CH.toInt(), paperColor(idea.paper))
     val name = idea.title.ifBlank { "sketch" }.replace(Regex("[^A-Za-z0-9 _-]"), "").trim().ifBlank { "sketch" }
     val cv = ContentValues().apply {
         put(MediaStore.Images.Media.DISPLAY_NAME, "$name.png")

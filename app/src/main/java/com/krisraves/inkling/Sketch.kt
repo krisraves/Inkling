@@ -29,7 +29,21 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
 
-val PAPER = mapOf("dark" to 0xFF111014.toInt(), "cream" to 0xFFF4ECDC.toInt())
+private val LEGACY_PAPER = mapOf("dark" to 0xFF111014.toInt(), "cream" to 0xFFF4ECDC.toInt())
+
+/** Background colors used to be "dark"/"cream"; now any hex color like #1E2A44. */
+fun paperColor(p: String): Int = LEGACY_PAPER[p]
+    ?: runCatching { android.graphics.Color.parseColor(p) }.getOrDefault(LEGACY_PAPER.getValue("dark"))
+
+fun isLight(c: Int): Boolean {
+    val r = android.graphics.Color.red(c); val g = android.graphics.Color.green(c); val b = android.graphics.Color.blue(c)
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 150
+}
+
+val BG_PRESETS = listOf(
+    0xFF111014, 0xFF000000, 0xFFF4ECDC, 0xFFFFFFFF, 0xFF2B1B3D,
+    0xFF1E2A44, 0xFFA8D8FF, 0xFF3A0F18, 0xFF6B6B6B, 0xFFE9D5B5,
+).map { it.toInt() }
 val PRESET = listOf(
     0xFFFFFFFF, 0xFF111111, 0xFFE8442E, 0xFFF5C542, 0xFF3F7BE0,
     0xFF8B5CF6, 0xFFA8D8FF, 0xFFEFE4CF, 0xFF3AA76D, 0xFF7A1F2B,
@@ -101,7 +115,7 @@ object Pen {
 
 class SketchState(val idea: Idea) {
     var tool by mutableStateOf("pen")
-    var color by mutableIntStateOf(if (idea.paper == "cream") PRESET[1] else PRESET[0])
+    var color by mutableIntStateOf(if (isLight(paperColor(idea.paper))) PRESET[1] else PRESET[0])
     var size by mutableFloatStateOf(5f)
     val redo = mutableStateListOf<Stroke>()
     var tick by mutableIntStateOf(0)
@@ -190,10 +204,11 @@ class SketchState(val idea: Idea) {
         return true
     }
 
-    fun togglePaper() {
-        idea.paper = if (idea.paper == "dark") "cream" else "dark"
-        if (idea.paper == "cream" && color == PRESET[0]) color = PRESET[1]
-        if (idea.paper == "dark" && color == PRESET[1]) color = PRESET[0]
+    fun setPaper(c: Int) {
+        idea.paper = hex(c)
+        // Keep the pen visible: swap plain white/black ink when the background flips light/dark.
+        if (isLight(c) && color == PRESET[0]) color = PRESET[1]
+        if (!isLight(c) && color == PRESET[1]) color = PRESET[0]
         idea.touch()
     }
 }
@@ -201,7 +216,7 @@ class SketchState(val idea: Idea) {
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun SketchPad(st: SketchState, modifier: Modifier = Modifier) {
-    val paper = Color(PAPER[st.idea.paper] ?: PAPER.getValue("dark"))
+    val paper = Color(paperColor(st.idea.paper))
     val shape = RoundedCornerShape(6.dp)
     androidx.compose.foundation.Canvas(
         modifier
