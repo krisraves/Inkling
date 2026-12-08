@@ -87,7 +87,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <input class="search" id="q" type="search" placeholder="Search ideas, notes, memos…" autocomplete="off">
   <div class="chips" id="filters"></div>
   <div id="cards"></div>
-  <button class="fab" id="newIdea"><svg class="i heart" viewBox="0 0 24 24"><path d="M12 20.5s-8-5-8-10.6A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 8 2.6c0 5.6-8 10.6-8 10.6z"/><path d="M12 10v6M9.5 12.4h5" stroke="#fbeef4"/></svg>New idea</button>
+  <button class="fab" id="newIdea" aria-label="New idea" title="New idea"><svg class="fabHeart" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 104S16 78 16 46a22 22 0 0 1 44-6 22 22 0 0 1 44 6c0 32-44 58-44 58z" fill="#ff8fc1" stroke="#fbeef4" stroke-width="3"/><path d="M60 40v44M47 55h26" stroke="#0b0709" stroke-width="7" stroke-linecap="square"/><path d="M60 22c-6-9-20-12-22-5s8 12 20 7m2-2c6-9 20-12 22-5s-8 12-20 7" fill="#ff4f9a" stroke="#fbeef4" stroke-width="2.5"/><circle cx="60" cy="22" r="5" fill="#fbeef4"/></svg></button>
 </div>
 
 <!-- ============ EDITOR ============ -->
@@ -372,8 +372,10 @@ body{background-image:
 .dots i{border-color:var(--lace)}
 .empty{padding:40px 20px}
 .empty b{font-family:var(--goth);font-weight:400;font-size:26px;color:var(--hl);margin-top:8px}
-.emptyArt{width:118px;height:118px;display:block;margin:0 auto;filter:drop-shadow(0 8px 22px rgba(255,79,154,.4));
-  transform-origin:50% 55%;animation:flipHeart 3.6s infinite}
+.fab{width:96px;height:96px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;bottom:calc(var(--sb) + 22px);display:grid;place-items:center}
+.fab:active .fabHeart{scale:.9}
+.fabHeart{width:96px;height:96px;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6)) drop-shadow(0 0 16px rgba(255,79,154,.55));
+  transform-origin:50% 55%;animation:flipHeart 3.6s infinite;transition:scale .12s}
 /* 0.8s turn (slow-fast-slow), little shake on landing, ~1s hold; then the same back upright */
 @keyframes flipHeart{
   0%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.65,0,.35,1)}
@@ -390,9 +392,6 @@ body{background-image:
   81.5%{transform:rotate(358deg)}
   84%,100%{transform:rotate(360deg)}
 }
-.fab{background:linear-gradient(#ffc6df 0%,#ff8fc1 45%,#ff5fa6 100%);color:var(--onhl);border:2px solid #fff3f8;font-weight:900;letter-spacing:.01em;
-  box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 10px 30px rgba(255,79,154,.35),0 0 0 6px rgba(11,7,9,.85)}
-.fab .heart path:first-child{fill:var(--onhl);stroke:var(--onhl)}
 
 /* editor */
 .ebar{border-bottom:0;background:var(--bg);position:relative}
@@ -508,7 +507,7 @@ function renderHome(){
   renderFilters();
   const q=$('#q').value.trim().toLowerCase();
   const list=ideas.filter(i=>filter==='All'||i.medium===filter).filter(i=>!q||[i.title,i.notes,i.medium,...i.checklist.map(c=>c.t),...i.palette.map(p=>p.label),...i.memos.map(m=>m.transcript)].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated);
-  if(!ideas.length){$('#cards').innerHTML=`<div class="empty" style="grid-column:1/-1"><svg class="emptyArt" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 104S16 78 16 46a22 22 0 0 1 44-6 22 22 0 0 1 44 6c0 32-44 58-44 58z" fill="#ff8fc1" stroke="#fbeef4" stroke-width="3"/><path d="M60 40v44M47 55h26" stroke="#0b0709" stroke-width="7" stroke-linecap="square"/><path d="M60 22c-6-9-20-12-22-5s8 12 20 7m2-2c6-9 20-12 22-5s-8 12-20 7" fill="#ff4f9a" stroke="#fbeef4" stroke-width="2.5"/><circle cx="60" cy="22" r="5" fill="#fbeef4"/></svg><b>Your sketchbook is empty</b>Tap New idea to sketch, jot, or talk one out.</div>`;return}
+  if(!ideas.length){$('#cards').innerHTML=`<div class="empty" style="grid-column:1/-1"><b>Your sketchbook is empty</b>Tap the heart below to sketch, jot, or talk one out.</div>`;return}
   if(!list.length){$('#cards').innerHTML=`<div class="empty" style="grid-column:1/-1">No ideas match that.</div>`;return}
   $('#cards').innerHTML=list.map(i=>{
     const dots=i.palette.slice(0,5).map(p=>`<i style="background:${esc(p.c)}"></i>`).join('');
