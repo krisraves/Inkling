@@ -372,7 +372,24 @@ body{background-image:
 .dots i{border-color:var(--lace)}
 .empty{padding:40px 20px}
 .empty b{font-family:var(--goth);font-weight:400;font-size:26px;color:var(--hl);margin-top:8px}
-.emptyArt{width:118px;height:118px;display:block;margin:0 auto;filter:drop-shadow(0 8px 22px rgba(255,79,154,.4))}
+.emptyArt{width:118px;height:118px;display:block;margin:0 auto;filter:drop-shadow(0 8px 22px rgba(255,79,154,.4));
+  transform-origin:50% 55%;animation:flipHeart 3.6s infinite}
+/* 0.8s turn (slow-fast-slow), little shake on landing, ~1s hold; then the same back upright */
+@keyframes flipHeart{
+  0%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.65,0,.35,1)}
+  22%{transform:rotate(180deg);animation-timing-function:ease-out}
+  24%{transform:rotate(187deg)}
+  26.5%{transform:rotate(174deg)}
+  29%{transform:rotate(184deg)}
+  31.5%{transform:rotate(178deg)}
+  34%,50%{transform:rotate(180deg);animation-timing-function:cubic-bezier(.65,0,.35,1)}
+  72%{transform:rotate(360deg);animation-timing-function:ease-out}
+  74%{transform:rotate(367deg)}
+  76.5%{transform:rotate(354deg)}
+  79%{transform:rotate(364deg)}
+  81.5%{transform:rotate(358deg)}
+  84%,100%{transform:rotate(360deg)}
+}
 .fab{background:linear-gradient(#ffc6df 0%,#ff8fc1 45%,#ff5fa6 100%);color:var(--onhl);border:2px solid #fff3f8;font-weight:900;letter-spacing:.01em;
   box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 10px 30px rgba(255,79,154,.35),0 0 0 6px rgba(11,7,9,.85)}
 .fab .heart path:first-child{fill:var(--onhl);stroke:var(--onhl)}
