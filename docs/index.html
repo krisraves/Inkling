@@ -6,7 +6,15 @@
 <title>Inkling</title>
 <meta name="claude:search" content="Inkling is a pocket sketchbook web app for art ideas. Sketch with pen, highlighter and eraser on any background color, write notes and checklists, add reference photos, build named color palettes and record voice memos. Installs to the home screen like an app.">
 <meta name="description" content="A pocket sketchbook for art ideas: sketch, notes, checklists, color palettes and voice memos with transcription.">
-<meta name="theme-color" content="#0c0b0e">
+<meta name="theme-color" content="#0b0709">
+<style>
+@font-face{font-family:"UnifrakturMaguntia";src:url(fonts/unifrakturmaguntia-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Grenze Gotisch";src:url(fonts/grenze-gotisch-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Nunito";src:url(fonts/nunito-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Nunito";src:url(fonts/nunito-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Nunito";src:url(fonts/nunito-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Nunito";src:url(fonts/nunito-latin-900-normal.woff2) format("woff2");font-weight:900;font-display:swap}
+</style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -68,9 +76,10 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 </style>
 <div id="home" class="view">
   <div class="top">
-    <h1 class="brand"><span>Inkling</span></h1>
+    <h1 class="brand"><svg class="bow" viewBox="0 0 64 40" aria-hidden="true"><path d="M32 18C24 6 6 2 4 12s10 18 26 10M32 18c8-12 26-16 28-6s-10 18-26 10" fill="#ff8fc1" stroke="#fbeef4" stroke-width="2.5" stroke-linejoin="round"/><path d="M28 20l-8 18 7-3 3 5 2-17M36 20l8 18-7-3-3 5-2-17" fill="#ff4f9a" stroke="#fbeef4" stroke-width="2" stroke-linejoin="round"/><rect x="27" y="13" width="10" height="11" rx="4" fill="#fbeef4"/></svg><span>Inkling</span></h1>
     <button class="ib" id="openSettings" aria-label="Settings and backup"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
+  <div class="lace" aria-hidden="true"></div>
   <div class="banner hidden" id="installTip">
     <div><b>Install Inkling as an app</b> for its own home screen icon and full-screen view.</div>
     <button class="bnBtn" id="tipInstall">Install</button>
@@ -79,7 +88,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <input class="search" id="q" type="search" placeholder="Search ideas, notes, memos…" autocomplete="off">
   <div class="chips" id="filters"></div>
   <div id="cards"></div>
-  <button class="fab" id="newIdea"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New idea</button>
+  <button class="fab" id="newIdea"><svg class="i heart" viewBox="0 0 24 24"><path d="M12 20.5s-8-5-8-10.6A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 8 2.6c0 5.6-8 10.6-8 10.6z"/><path d="M12 10v6M9.5 12.4h5" stroke="#fbeef4"/></svg>New idea</button>
 </div>
 
 <!-- ============ EDITOR ============ -->
@@ -213,7 +222,7 @@ h3:first-child{margin-top:4px}
   </style>
   <section class="pane hidden" id="p-voice">
     <div class="recwrap">
-      <button class="rec" id="recBtn" aria-label="Record voice memo"><i></i></button>
+      <button class="rec" id="recBtn" aria-label="Record voice memo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8.5-5.4-8.5-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8.5 2.8C20.5 15.6 12 21 12 21z"/></svg><i></i></button>
       <div class="timer" id="timer">0:00</div>
       <div class="live-t" id="liveT">Tap to record. Your words show up here as you talk.</div>
     </div>
@@ -309,6 +318,137 @@ h3:first-child{margin-top:4px}
 </style>
 <div id="toast"></div>
 
+<style>
+/* ===== Sugar goth theme =====
+   VOICE: sweet and sinister, a pastel-goth sticker scrapbook
+   IDEA: a collage page of lace trim, satin bows, polaroids, hearts and crosses on manga screentone
+   PICTURE: the canvas framed like a polaroid with a bow; idea cards as taped-down polaroids
+   COLOUR+TYPE: ink black, baby pink, hot pink, cherry, lace white; blackletter wordmark, gothic headings, rounded body
+   LAYOUT: unchanged, phone-first */
+:root{--bg:#0b0709;--panel:#1a1015;--line:#3d2632;--ink:#fbeef4;--muted:#d3a6bc;--hl:#ff8fc1;--hot:#ff4f9a;--red:#d2153a;--lace:#f7e1ec;--onhl:#1a0710;--goth:"Grenze Gotisch","UnifrakturMaguntia",Georgia,serif}
+html,body{font-family:Nunito,ui-rounded,system-ui,-apple-system,sans-serif;background-color:var(--bg)}
+body{background-image:
+  radial-gradient(rgba(255,143,193,.09) 1px,transparent 1.5px),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg stroke='%23ff8fc1' stroke-opacity='.07' stroke-width='1.5' fill='none'%3E%3Cpath d='M18 10v16M12 16h12'/%3E%3Cpath d='M50 46l8 8M58 46l-8 8'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:7px 7px,72px 72px}
+::selection{background:var(--hot);color:#fff}
+:focus-visible{outline:2px solid var(--hl)}
+
+/* header */
+.top{margin-bottom:6px}
+.brand{display:flex;align-items:center;gap:6px;font-family:"UnifrakturMaguntia",var(--goth);font-weight:400;font-size:52px;letter-spacing:0;line-height:1}
+.brand span{background:none;padding:0;color:var(--hl);text-shadow:0 0 1px #fff,2px 2px 0 #3a0f22,0 0 18px rgba(255,79,154,.55)}
+.brand .bow{width:46px;height:30px;flex:none;transform:rotate(-12deg);filter:drop-shadow(0 2px 6px rgba(255,79,154,.5))}
+.ib{background:#140b10;border:1.5px solid var(--line);border-radius:50%;color:var(--hl)}
+.lace{height:14px;margin:0 -16px 12px;background:
+  radial-gradient(circle at 8px 0,var(--lace) 7px,transparent 7.5px) 0 0/16px 14px repeat-x,
+  radial-gradient(circle,var(--bg) 1.6px,transparent 2px) 4px 3px/16px 14px repeat-x;opacity:.9}
+.banner{background:#1a0d14;border:1.5px dashed var(--hl);color:var(--lace);border-radius:16px}
+.banner b{color:var(--hl)}
+.bnBtn{background:linear-gradient(#ffc2dd,#ff7fb6);color:var(--onhl);border-radius:999px;border:1.5px solid #fff3f8}
+.search{border-radius:999px;background:#140b10;border:1.5px solid var(--line);padding:0 18px}
+.search:focus{border-color:var(--hl);outline:none}
+.search::placeholder{color:#a37a8f}
+.chip{border-radius:999px;background:#140b10;border:1.5px solid var(--line);color:var(--muted);font-weight:700}
+.chip.on{background:var(--hl);border-color:#fff3f8;color:var(--onhl);font-weight:900}
+.chip.on::before{content:"\2665  ";color:var(--red)}
+
+/* polaroid cards */
+#cards{gap:18px 14px;padding-top:6px}
+.card{background:var(--lace);border:0;border-radius:3px;padding:7px 7px 0;position:relative;overflow:visible;color:var(--onhl);
+  box-shadow:0 0 0 1.5px #fff,0 10px 24px rgba(0,0,0,.55),0 0 22px rgba(255,79,154,.18);transform:rotate(-1.3deg);transition:transform .15s}
+.card:nth-child(even){transform:rotate(1.2deg)}
+.card:nth-child(3n){transform:rotate(-.4deg)}
+.card:active{transform:scale(.97) rotate(0)}
+.card::before{content:"";position:absolute;top:-9px;left:50%;width:58px;height:20px;transform:translateX(-50%) rotate(-3deg);
+  background:repeating-linear-gradient(90deg,rgba(255,143,193,.85) 0 6px,rgba(255,182,213,.85) 6px 12px);box-shadow:0 1px 2px rgba(0,0,0,.25);z-index:1}
+.card:nth-child(even)::before{transform:translateX(-50%) rotate(4deg);background:rgba(20,10,15,.82);
+  background-image:radial-gradient(circle,rgba(255,143,193,.8) 1.4px,transparent 1.8px);background-size:7px 7px}
+.thumb,.noth{border-radius:1px}
+.noth{background:#140b10;background-image:radial-gradient(rgba(255,143,193,.12) 1px,transparent 1.5px);background-size:6px 6px}
+.noth p{color:var(--muted)}
+.cb{padding:9px 4px 11px}
+.ct{color:var(--onhl);font-family:var(--goth);font-weight:700;font-size:18px;line-height:1.15}
+.cm{color:#9a5a78;font-weight:700}
+.dots i{border-color:var(--lace)}
+.empty{padding:40px 20px}
+.empty b{font-family:var(--goth);font-weight:700;font-size:28px;color:var(--hl);margin-top:8px}
+.emptyArt{width:118px;height:118px;display:block;margin:0 auto;filter:drop-shadow(0 8px 22px rgba(255,79,154,.4))}
+.fab{background:linear-gradient(#ffc6df 0%,#ff8fc1 45%,#ff5fa6 100%);color:var(--onhl);border:2px solid #fff3f8;font-weight:900;letter-spacing:.01em;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 10px 30px rgba(255,79,154,.35),0 0 0 6px rgba(11,7,9,.85)}
+.fab .heart path:first-child{fill:var(--onhl);stroke:var(--onhl)}
+
+/* editor */
+.ebar{border-bottom:0;background:var(--bg);position:relative}
+.ebar::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;z-index:2;pointer-events:none;
+  background:radial-gradient(circle at 7px 0,var(--hl) 6px,transparent 6.5px) 0 0/14px 10px repeat-x}
+#title{font-family:var(--goth);font-weight:700;font-size:25px;color:var(--hl)}
+#title::placeholder{color:#7d4a63}
+.tabs{background:var(--bg);border-top:0;position:relative}
+.tabs::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px;pointer-events:none;
+  background:radial-gradient(circle at 7px 10px,var(--lace) 6px,transparent 6.5px) 0 0/14px 10px repeat-x}
+.tabs button{font-weight:800;color:#a37a8f;position:relative}
+.tabs button.on{color:var(--hl)}
+.tabs button.on::after{content:"\2665";position:absolute;bottom:2px;font-size:9px;color:var(--hot)}
+.badge{background:var(--red)}
+h3{font-family:var(--goth);font-weight:700;font-size:20px;color:var(--hl);letter-spacing:.01em}
+h3::before{content:"\2020  ";color:var(--hot)}
+.tb{background:#140b10;border:1.5px solid var(--line);color:var(--lace);border-radius:14px}
+.tb.on{background:var(--hl);border-color:#fff3f8;color:var(--onhl);box-shadow:0 0 14px rgba(255,79,154,.45)}
+.sep{background:var(--line)}
+.paper{border-radius:3px;box-shadow:0 0 0 4px var(--lace),0 0 0 6px var(--hl),0 16px 40px rgba(0,0,0,.6),0 0 30px rgba(255,79,154,.25)}
+.paper::after{content:"";position:absolute;top:-17px;left:50%;width:52px;height:32px;transform:translateX(-50%);pointer-events:none;z-index:2;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 40'%3E%3Cpath d='M32 18C24 6 6 2 4 12s10 18 26 10M32 18c8-12 26-16 28-6s-10 18-26 10' fill='%23ff8fc1' stroke='%23fbeef4' stroke-width='2.5'/%3E%3Cpath d='M28 20l-8 18 7-3 3 5 2-17M36 20l8 18-7-3-3 5-2-17' fill='%23ff4f9a' stroke='%23fbeef4' stroke-width='2'/%3E%3Crect x='27' y='13' width='10' height='11' rx='4' fill='%23fbeef4'/%3E%3C/svg%3E") center/contain no-repeat;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.stage{padding-top:14px}
+.sliders label{color:var(--muted);font-weight:700}
+.sliders b{color:var(--hl)}
+.sliders input{accent-color:var(--hot)}
+.sw{border:2px solid #fbeef4aa}
+.sw.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--hl),0 0 14px rgba(255,79,154,.6)}
+.pick{background:conic-gradient(#ff4f9a,#ffc2dd,#b9a3ff,#a8d8ff,#111,#d2153a,#ff4f9a)}
+
+/* notes, buttons, fields */
+.field{background:#140b10;border:1.5px solid var(--line);border-radius:16px}
+.field:focus{border-color:var(--hl);outline:none;box-shadow:0 0 0 3px rgba(255,143,193,.15)}
+.field::placeholder{color:#8f6a7d}
+.btn{border-radius:999px;background:#140b10;border:1.5px solid var(--line);font-weight:800}
+.btn.y{background:linear-gradient(#ffc6df,#ff86bc);border-color:#fff3f8;color:var(--onhl);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.btn.hot{background:var(--red);border-color:#ff6b88}
+.ck li{border-bottom:1px dashed var(--line)}
+.ck input[type=checkbox]{border-color:#8f6a7d}
+.ck input[type=checkbox]:checked{background:var(--hl);border-color:#fff3f8}
+.ck input[type=checkbox]:checked::after{content:"\2665";width:auto;height:auto;border:0;transform:none;color:var(--red);font-size:14px;line-height:1}
+.ph{border-radius:3px;box-shadow:0 0 0 3px var(--lace)}
+.addph{border:1.5px dashed var(--hl);box-shadow:none;color:var(--muted)}
+.chip{font-family:Nunito,sans-serif}
+
+/* voice */
+.rec{width:128px;height:128px;background:#140b10;border:3px solid var(--line);position:relative;box-shadow:0 0 0 6px rgba(255,143,193,.08)}
+.rec svg{width:76px;height:76px;fill:var(--hot);stroke:#fbeef4;stroke-width:1.2;filter:drop-shadow(0 4px 12px rgba(255,79,154,.55));transition:transform .2s}
+.rec i{position:absolute;width:0;height:0;background:var(--bg);border-radius:4px;transition:width .2s,height .2s}
+.rec.live{border-color:var(--hl);animation:hb 1s infinite}
+.rec.live svg{transform:scale(1.06)}
+.rec.live i{width:22px;height:22px}
+@keyframes hb{0%,100%{box-shadow:0 0 0 6px rgba(255,79,154,.15)}50%{box-shadow:0 0 0 16px rgba(255,79,154,.22)}}
+.timer{font-family:var(--goth);font-weight:700;font-size:34px;color:var(--lace)}
+.memo{background:#140b10;border:1.5px dashed var(--line);border-radius:18px}
+
+/* colors tab */
+.pal{border:0;border-radius:3px;box-shadow:0 0 0 4px var(--lace),0 0 0 6px var(--hl)}
+.swc{border:2px solid var(--lace);border-radius:50%}
+.swr{border-bottom:1px dashed var(--line)}
+
+/* sheets & toast */
+.scrim{background:rgba(11,7,9,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sheet{background:#170c12;border-top:3px solid var(--hl);box-shadow:0 -12px 40px rgba(255,79,154,.18);
+  background-image:radial-gradient(rgba(255,143,193,.06) 1px,transparent 1.5px);background-size:7px 7px}
+.grab{background:var(--hl);opacity:.7}
+.sheet h2{font-family:var(--goth);font-weight:700;font-size:30px;color:var(--hl)}
+.cs-pick,#instSteps{background:#140b10;border:1.5px solid var(--line)}
+#instSteps b{color:var(--hl)}
+#toast{background:var(--hl);color:var(--onhl);border-radius:999px;border:2px solid #fff3f8;font-weight:900}
+</style>
 <script>
 {
 const W=1200,H=1600;
@@ -316,8 +456,8 @@ const MEDIA=['Painting','Drawing','Digital','Sculpture','Mixed media','Photo','O
 const PAPER={dark:'#111014',cream:'#f4ecdc'};
 const paperColor=p=>PAPER[p]||(/^#[0-9a-f]{6}$/i.test(p||'')?p:PAPER.dark);
 const isLight=h=>{const n=parseInt(h.slice(1),16);return (.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))>150};
-const BG_PRESETS=['#111014','#000000','#f4ecdc','#ffffff','#2b1b3d','#1e2a44','#a8d8ff','#3a0f18','#6b6b6b','#e9d5b5'];
-const PRESET=['#ffffff','#111111','#e8442e','#f5c542','#3f7be0','#8b5cf6','#a8d8ff','#efe4cf','#3aa76d','#7a1f2b'];
+const BG_PRESETS=['#111014','#000000','#f7e1ec','#ffffff','#f6c9dc','#2a0f1d','#2b1b3d','#3a0f18','#1e2a44','#a8d8ff'];
+const PRESET=['#ffffff','#111111','#ff8fc1','#ff4f9a','#d2153a','#7a1f4b','#b9a3ff','#a8d8ff','#f7e1ec','#9b9b9b'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -352,7 +492,7 @@ function renderHome(){
   renderFilters();
   const q=$('#q').value.trim().toLowerCase();
   const list=ideas.filter(i=>filter==='All'||i.medium===filter).filter(i=>!q||[i.title,i.notes,i.medium,...i.checklist.map(c=>c.t),...i.palette.map(p=>p.label),...i.memos.map(m=>m.transcript)].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated);
-  if(!ideas.length){$('#cards').innerHTML=`<div class="empty" style="grid-column:1/-1"><b>Your idea jar is empty</b>Tap New idea to sketch, jot, or talk one out.</div>`;return}
+  if(!ideas.length){$('#cards').innerHTML=`<div class="empty" style="grid-column:1/-1"><svg class="emptyArt" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 104S16 78 16 46a22 22 0 0 1 44-6 22 22 0 0 1 44 6c0 32-44 58-44 58z" fill="#ff8fc1" stroke="#fbeef4" stroke-width="3"/><path d="M60 40v44M47 55h26" stroke="#0b0709" stroke-width="7" stroke-linecap="square"/><path d="M60 22c-6-9-20-12-22-5s8 12 20 7m2-2c6-9 20-12 22-5s-8 12-20 7" fill="#ff4f9a" stroke="#fbeef4" stroke-width="2.5"/><circle cx="60" cy="22" r="5" fill="#fbeef4"/></svg><b>Your sketchbook is empty</b>Tap New idea to sketch, jot, or talk one out.</div>`;return}
   if(!list.length){$('#cards').innerHTML=`<div class="empty" style="grid-column:1/-1">No ideas match that.</div>`;return}
   $('#cards').innerHTML=list.map(i=>{
     const dots=i.palette.slice(0,5).map(p=>`<i style="background:${esc(p.c)}"></i>`).join('');
