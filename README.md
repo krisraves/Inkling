@@ -9,4 +9,4 @@ Every push to `main` builds a signed APK. Open this repo's **Releases** on your 
 `gradle assembleRelease` with JDK 17 and the Android SDK (compileSdk 34).
 
 ## Web version (iPhone or any phone)
-Open https://krisraves.github.io/Inkling/ in Safari, tap Share, then Add to Home Screen. Ideas are saved on that phone only.
+Open https://krisraves.github.io/Inkling/docs/ in Safari, tap Share, then Add to Home Screen. Ideas are saved on that phone only.
