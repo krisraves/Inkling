@@ -219,6 +219,8 @@ h3:first-child{margin-top:4px}
   .memo audio{width:100%;height:40px}
   .memo textarea{min-height:70px;margin-top:8px;font-size:15px}
   .memo .row{margin-top:8px;flex-wrap:wrap}
+  .memo .txs{margin:8px 2px 0;font-size:13px;color:var(--hl)}
+  .memo .btn:disabled{opacity:.6}
   .memo .btn{height:38px;font-size:14px;padding:0 12px}
   </style>
   <section class="pane hidden" id="p-voice">
@@ -751,17 +753,110 @@ function stopRec(){return new Promise(res=>{
     const type=mr.mimeType||chunks[0]?.type||'audio/mp4';
     const buf=await new Blob(chunks,{type}).arrayBuffer();
     const m={id:uid(),created:Date.now(),dur,transcript:recText.trim()};
-    try{await putAudio(m.id,{buf,type});idea.memos.unshift(m);if(cur===idea){renderMemos()}idea.updated=Date.now();await putIdea(idea)}catch(e){toast('Could not save memo')}
+    try{await putAudio(m.id,{buf,type});idea.memos.unshift(m);if(cur===idea){renderMemos()}idea.updated=Date.now();await putIdea(idea);
+      if(!m.transcript&&speechOnPhone())transcribeMemo(idea,m.id,false)}catch(e){toast('Could not save memo')}
     $('#recBtn').classList.remove('live');$('#timer').textContent='0:00';$('#liveT').textContent='Saved. Tap to record another.';res();
   };
   mr.stop();
 })}
 $('#recBtn').onclick=()=>recording?stopRec():startRec();
+
+/* ---------- transcribing saved memos, entirely on the phone ----------
+   Uses Vosk, a free open-source speech recognizer that runs inside the app.
+   The engine (vendor/vosk.js) and its English model download once, then work offline. Nothing is uploaded. */
+const VOSK_JS='vendor/vosk.js',SPEECH_MODEL='models/vosk-model-small-en-us-0.15.tar.gz',SPEECH_CACHE='inkling-speech';
+const txBusy={};let speechModelP=null;
+const speechOnPhone=()=>{try{return localStorage.getItem('inkSpeech')==='1'}catch{return false}};
+function txStatus(id,msg){
+  if(msg)txBusy[id]=msg;else delete txBusy[id];
+  const box=document.querySelector(`.memo[data-id="${CSS.escape(id)}"]`);if(!box)return;
+  const p=box.querySelector('.txs'),b=box.querySelector('[data-act=tx]');
+  p.textContent=msg||'';p.classList.toggle('hidden',!msg);b.disabled=!!msg;b.textContent=msg?'Transcribing…':'Transcribe';
+}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('script'));document.head.appendChild(s)})}
+async function modelBlob(progress){
+  let cache=null;try{cache=await caches.open(SPEECH_CACHE)}catch{}
+  const hit=cache&&await cache.match(SPEECH_MODEL);
+  if(hit)return hit.blob();
+  const r=await fetch(SPEECH_MODEL);if(!r.ok)throw new Error('model');
+  const total=+r.headers.get('content-length')||0;const reader=r.body.getReader();const parts=[];let got=0;
+  for(;;){const {done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;
+    progress(`Downloading the speech engine… ${(got/1048576).toFixed(0)}${total?' of '+(total/1048576).toFixed(0):''} MB (one time only)`)}
+  const blob=new Blob(parts,{type:'application/gzip'});
+  if(cache){try{await cache.put(SPEECH_MODEL,new Response(blob));localStorage.setItem('inkSpeech','1')}catch{}}
+  return blob;
+}
+function speechModel(progress){
+  if(!speechModelP){
+    speechModelP=(async()=>{
+      progress('Loading the speech engine…');
+      if(!window.Vosk)await loadScript(VOSK_JS);
+      const blob=await modelBlob(progress);
+      progress('Starting the speech engine…');
+      return await Vosk.createModel(URL.createObjectURL(blob));
+    })();
+    speechModelP.catch(()=>{speechModelP=null});
+  }
+  return speechModelP;
+}
+async function decodeMono(buf){
+  const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();
+  try{
+    const a=await ac.decodeAudioData(buf.slice(0));
+    const out=new Float32Array(a.length);
+    for(let c=0;c<a.numberOfChannels;c++){const d=a.getChannelData(c);for(let i=0;i<d.length;i++)out[i]+=d[i]/a.numberOfChannels}
+    return {data:out,rate:a.sampleRate};
+  }finally{try{ac.close()}catch{}}
+}
+function recognize(model,data,rate,progress){
+  return new Promise(res=>{
+    const rec=new model.KaldiRecognizer(rate);const parts=[];let fed=false,quiet=null,finished=false;
+    const secs=data.length/rate;
+    const finish=()=>{if(finished)return;finished=true;clearTimeout(quiet);clearTimeout(cap);try{rec.remove()}catch{};res(parts.join(' ').replace(/\s+/g,' ').trim())};
+    const bump=()=>{if(fed){clearTimeout(quiet);quiet=setTimeout(finish,2500)}};
+    const cap=setTimeout(finish,Math.max(45000,secs*4000));
+    rec.on('result',m=>{const t=m?.result?.text;if(t)parts.push(t);bump()});
+    rec.on('partialresult',bump);
+    let i=0;const step=Math.round(rate*2);
+    (function pump(){
+      const end=Math.min(i+step,data.length);rec.acceptWaveformFloat(data.subarray(i,end),rate);i=end;
+      if(i<data.length){setTimeout(pump,0);return}
+      fed=true;progress('Transcribing… this can take a moment for long memos.');rec.retrieveFinalResult();bump();
+    })();
+  });
+}
+async function transcribeMemo(idea,id,asked){
+  if(txBusy[id])return;
+  const m=idea.memos.find(x=>x.id===id);if(!m)return;
+  if(asked&&!speechOnPhone()){
+    const en=/^en/i.test(navigator.language||'en');
+    if(!confirm(`Transcribing runs on your phone with a free speech engine. It needs a one-time download of about 40 MB, then works offline. Nothing you record is uploaded.${en?'':' It understands English only for now.'}\n\nDownload it now?`))return;
+  }
+  if(asked&&m.transcript.trim()&&!confirm('Replace the current transcript with a new one?'))return;
+  const progress=t=>txStatus(id,t);
+  try{
+    progress('Getting ready…');
+    const model=await speechModel(progress);
+    const v=await getAudio(id);if(!v)throw new Error('audio');
+    progress('Reading the recording…');
+    const {data,rate}=await decodeMono(v.buf);
+    progress('Transcribing…');
+    const text=await recognize(model,data,rate,progress);
+    txStatus(id,null);
+    if(!text){toast('No words were recognized in that memo');return}
+    m.transcript=text;idea.updated=Date.now();await putIdea(idea);
+    if(cur===idea){const ta=document.querySelector(`.memo[data-id="${CSS.escape(id)}"] textarea`);if(ta)ta.value=text}
+    toast('Transcribed');
+  }catch(err){
+    txStatus(id,null);
+    toast(err&&err.message==='audio'?'That recording could not be found':navigator.onLine?'Transcribing failed. Please try again.':'You are offline. Connect once to download the speech engine.');
+  }
+}
 const urls={};
 async function renderMemos(){
   const b=$('#vBadge');b.textContent=cur.memos.length;b.classList.toggle('hidden',!cur.memos.length);
   if(!cur.memos.length){$('#memos').innerHTML='<p class="hint">No memos yet.</p>';return}
-  $('#memos').innerHTML=cur.memos.map((m,i)=>`<div class="memo" data-i="${i}"><div class="mh"><span>${esc(fmtD(m.created))}</span><span>${fmtT(m.dur)}</span></div><audio controls preload="metadata" data-id="${esc(m.id)}"></audio><textarea class="field" placeholder="Transcript (edit or dictate here)">${esc(m.transcript)}</textarea><div class="row"><button class="btn" data-act="notes">Add to notes</button><button class="btn danger" data-act="del">Delete</button></div></div>`).join('');
+  $('#memos').innerHTML=cur.memos.map((m,i)=>`<div class="memo" data-i="${i}" data-id="${esc(m.id)}"><div class="mh"><span>${esc(fmtD(m.created))}</span><span>${fmtT(m.dur)}</span></div><audio controls preload="metadata" data-id="${esc(m.id)}"></audio><textarea class="field" placeholder="Transcript (tap Transcribe, or type it here)">${esc(m.transcript)}</textarea><p class="txs${txBusy[m.id]?'':' hidden'}">${esc(txBusy[m.id]||'')}</p><div class="row"><button class="btn y" data-act="tx"${txBusy[m.id]?' disabled':''}>${txBusy[m.id]?'Transcribing…':'Transcribe'}</button><button class="btn" data-act="notes">Add to notes</button><button class="btn danger" data-act="del">Delete</button></div></div>`).join('');
   for(const a of document.querySelectorAll('#memos audio')){
     const id=a.dataset.id;
     if(!urls[id]){const v=await getAudio(id);if(!v)continue;urls[id]=URL.createObjectURL(new Blob([v.buf],{type:v.type}))}
@@ -772,6 +867,7 @@ $('#memos').addEventListener('input',e=>{if(e.target.tagName!=='TEXTAREA')return
 $('#memos').addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const i=+b.closest('.memo').dataset.i;const m=cur.memos[i];
   if(b.dataset.act==='notes'){if(!m.transcript.trim()){toast('No transcript to add yet');return}cur.notes=(cur.notes?cur.notes.replace(/\s*$/,'')+'\n\n':'')+m.transcript.trim();$('#notes').value=cur.notes;touch();toast('Added to notes')}
+  if(b.dataset.act==='tx'){transcribeMemo(cur,m.id,true);return}
   if(b.dataset.act==='del'){if(!confirm('Delete this voice memo?'))return;cur.memos.splice(i,1);await delAudio(m.id);renderMemos();touch()}
 });
 
