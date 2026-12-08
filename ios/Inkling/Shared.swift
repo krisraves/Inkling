@@ -24,14 +24,14 @@ extension UIColor {
 
     var hex: String {
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-        getRed(&r, &g, &b, &a)
+        getRed(&r, green: &g, blue: &b, alpha: &a)
         func c(_ x: CGFloat) -> Int { Int((min(max(x, 0), 1) * 255).rounded()) }
         return String(format: "#%02X%02X%02X", c(r), c(g), c(b))
     }
 
     var isLight: Bool {
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-        getRed(&r, &g, &b, &a)
+        getRed(&r, green: &g, blue: &b, alpha: &a)
         return 0.299 * r + 0.587 * g + 0.114 * b > 0.59
     }
 }
