@@ -43,7 +43,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .ib{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--panel)}
 .banner{background:#231f12;border:1px solid #4a3e15;color:#f6e7b7;border-radius:14px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
 .banner b{color:var(--hl)}
-.banner button{margin-left:auto;color:var(--muted);font-size:20px;line-height:1;padding:0 4px}
+.banner{align-items:center}
+.banner #hideTip{color:var(--muted);font-size:20px;line-height:1;padding:0 4px}
+.bnBtn{margin-left:auto;flex:none;height:36px;padding:0 14px;border-radius:10px;background:var(--hl);color:#1a1405;font-weight:800;font-size:14px}
 .search{width:100%;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--panel);padding:0 14px;font-size:16px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -70,7 +72,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <button class="ib" id="openSettings" aria-label="Settings and backup"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
   <div class="banner hidden" id="installTip">
-    <div>To install: tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>. It'll open like a normal app.</div>
+    <div><b>Install Inkling as an app</b> for its own home screen icon and full-screen view.</div>
+    <button class="bnBtn" id="tipInstall">Install</button>
     <button id="hideTip" aria-label="Dismiss">×</button>
   </div>
   <input class="search" id="q" type="search" placeholder="Search ideas, notes, memos…" autocomplete="off">
@@ -258,7 +261,12 @@ h3:first-child{margin-top:4px}
 </style>
 <div class="scrim hidden" id="settings"><div class="sheet">
   <div class="grab"></div>
-  <h2>Backup and info</h2>
+  <h2>Settings</h2>
+  <h3 style="margin-top:14px">Install as an app</h3>
+  <p id="instStatus"></p>
+  <button class="btn y" id="instBtn">Install Inkling</button>
+  <div id="instSteps" class="hidden"></div>
+  <h3>Backup</h3>
   <p>Everything stays on this phone, not in the cloud. Export a backup now and then so you never lose ideas.</p>
   <button class="btn y" id="exportAll">Export backup file</button>
   <label class="btn">Import backup file<input type="file" id="importAll" accept=".json,application/json"></label>
@@ -291,6 +299,13 @@ h3:first-child{margin-top:4px}
 .cs-pick{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;position:relative;font-weight:600}
 .cs-pick #csSwatch{width:52px;height:52px;border-radius:12px;border:1px solid #3a3640;flex:none}
 .cs-pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+</style>
+<style>
+#instSteps{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 14px;margin-top:10px}
+#instSteps ol{margin:8px 0;padding-left:22px}#instSteps li{margin:8px 0;font-size:15px;line-height:1.45}
+#instSteps b{color:var(--hl)}
+#instSteps .shareIc{display:inline-block;vertical-align:-4px;width:18px;height:18px}
+#instSteps .row{display:flex;gap:8px;margin:8px 0 10px}
 </style>
 <div id="toast"></div>
 
@@ -637,8 +652,45 @@ const ro=new ResizeObserver(()=>{if(!$('#p-sketch').classList.contains('hidden')
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&cur){cur.thumb=makeThumb();saveNow()}});
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-try{if(isIOS&&!standalone&&!localStorage.getItem('inkTip'))$('#installTip').classList.remove('hidden')}catch{}
-$('#hideTip').onclick=()=>{$('#installTip').classList.add('hidden');try{localStorage.setItem('inkTip','1')}catch{}};
+/* ---------- install as an app ---------- */
+let installPrompt=null;
+const isAndroid=/Android/i.test(navigator.userAgent);
+const inAppBrowser=/Instagram|FBAN|FBAV|Line\/|TikTok|Snapchat|Twitter/i.test(navigator.userAgent);
+const isInstalled=()=>navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+const shareIcon='<svg class="shareIc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg>';
+function installSteps(){
+  if(inAppBrowser)return `<ol><li>This page is open inside another app. Tap that app's <b>•••</b> menu and choose <b>Open in browser</b> (Safari on iPhone, Chrome on Android).</li><li>Then open Settings in Inkling again and tap <b>Install Inkling</b>.</li></ol><div class="row"><button class="btn" id="copyLink">Copy link</button></div>`;
+  if(isIOS)return `<ol><li>In Safari, tap the <b>Share</b> button ${shareIcon}. It's at the bottom or top of the screen. On newer iPhones it may be inside the <b>•••</b> menu first.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Inkling's icon appears on your home screen.</li></ol><p style="margin:0 0 8px">Using Chrome on iPhone? Its Share button works the same way.</p>`;
+  if(isAndroid)return `<ol><li>In Chrome, tap the <b>⋮</b> menu at the top right.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Tap <b>Install</b>. Inkling's icon appears with your other apps.</li></ol>`;
+  return `<ol><li>Open your browser's menu.</li><li>Choose <b>Install Inkling</b>, <b>Install app</b> or <b>Add to Home Screen</b>.</li></ol><p style="margin:0 0 8px">Chrome and Edge also show an install icon in the address bar.</p>`;
+}
+function updateInstallUI(){
+  const done=isInstalled();
+  $('#instStatus').textContent=done?'Inkling is installed on this device. You are using the app version.'
+    :installPrompt?'Add Inkling to this device. It gets its own icon and opens full screen, like any other app.'
+    :'Add Inkling to your home screen. It gets its own icon and opens full screen, like any other app.';
+  $('#instBtn').classList.toggle('hidden',done);
+  if(done)$('#instSteps').classList.add('hidden');
+  let hidden=true;try{hidden=done||!!localStorage.getItem('inkTip2')}catch{}
+  $('#installTip').classList.toggle('hidden',hidden);
+}
+async function doInstall(){
+  if(installPrompt){
+    installPrompt.prompt();
+    const r=await installPrompt.userChoice.catch(()=>null);
+    installPrompt=null;
+    if(r&&r.outcome==='accepted')toast('Installing Inkling…');
+    updateInstallUI();return;
+  }
+  $('#instSteps').innerHTML=installSteps();$('#instSteps').classList.remove('hidden');
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;updateInstallUI()});
+addEventListener('appinstalled',()=>{installPrompt=null;toast('Inkling is installed');updateInstallUI()});
+$('#instBtn').onclick=doInstall;
+$('#tipInstall').onclick=()=>{if(installPrompt)doInstall();else{openSheet('#settings');doInstall()}};
+$('#instSteps').addEventListener('click',async e=>{if(e.target.id!=='copyLink')return;try{await navigator.clipboard.writeText(location.href.split('#')[0]);toast('Link copied')}catch{toast(location.href)}});
+$('#hideTip').onclick=()=>{$('#installTip').classList.add('hidden');try{localStorage.setItem('inkTip2','1')}catch{}};
+updateInstallUI();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 openDB().then(async()=>{
