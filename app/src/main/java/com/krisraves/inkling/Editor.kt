@@ -296,15 +296,27 @@ fun SketchTab(st: SketchState) {
             val w = minOf(maxWidth, maxHeight * 0.75f)
             SketchPad(st, Modifier.size(w, w / 0.75f).border(1.dp, Color(0xFF2C2932), RoundedCornerShape(6.dp)))
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            val dot = (st.size * .6f).coerceIn(3f, 22f)
-            Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(dot.dp).clip(CircleShape).background(Color(st.color)))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            val dot = (st.size * .3f).coerceIn(3f, 30f)
+            Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(dot.dp).clip(CircleShape).background(Color(st.color).copy(alpha = st.opacity)))
             }
-            Slider(
-                value = st.size, onValueChange = { st.size = it }, valueRange = 1f..40f, modifier = Modifier.width(100.dp),
-                colors = SliderDefaults.colors(thumbColor = Hl, activeTrackColor = Hl, inactiveTrackColor = Line),
-            )
+            Column(Modifier.weight(1f)) {
+                Text("Size ${st.size.toInt()}", color = Muted, fontSize = 11.sp)
+                Slider(
+                    value = st.size, onValueChange = { st.size = it }, valueRange = 1f..120f, modifier = Modifier.height(28.dp),
+                    colors = SliderDefaults.colors(thumbColor = Hl, activeTrackColor = Hl, inactiveTrackColor = Line),
+                )
+            }
+            Column(Modifier.weight(1f)) {
+                Text("Opacity ${(st.opacity * 100).toInt()}%", color = Muted, fontSize = 11.sp)
+                Slider(
+                    value = st.opacity, onValueChange = { st.opacity = it }, valueRange = 0.05f..1f, modifier = Modifier.height(28.dp),
+                    colors = SliderDefaults.colors(thumbColor = Hl, activeTrackColor = Hl, inactiveTrackColor = Line),
+                )
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
             val slots = remember(idea.palette.toList(), Store.pens.toList(), st.color) {
                 val pens = Store.pens.mapIndexed { i, c -> Slot(c, "pen", i) }
                 val pal = idea.palette.mapIndexedNotNull { i, s -> if (s.color in Store.pens) null else Slot(s.color, "palette", i) }

@@ -27,6 +27,7 @@ data class Stroke(
     val pressure: Boolean = false,
     val pts: List<Pt> = emptyList(),
     val clear: Boolean = false,
+    val opacity: Float = 1f,
 )
 data class CheckItem(val text: String, val done: Boolean)
 data class Swatch(val color: Int, val label: String)
@@ -75,7 +76,7 @@ class Idea(val id: String, val created: Long) {
             strokes.forEach { s ->
                 val o = JSONObject()
                 if (s.clear) o.put("clear", true) else {
-                    o.put("tool", s.tool); o.put("c", s.color); o.put("s", s.size.toDouble()); o.put("pr", s.pressure)
+                    o.put("tool", s.tool); o.put("c", s.color); o.put("s", s.size.toDouble()); o.put("pr", s.pressure); o.put("o", s.opacity.toDouble())
                     val p = JSONArray()
                     s.pts.forEach { pt -> p.put(r1(pt.x)); p.put(r1(pt.y)); p.put(r2(pt.p)) }
                     o.put("p", p)
@@ -115,7 +116,7 @@ class Idea(val id: String, val created: Long) {
                     for (n in 0 until p.length() / 3) {
                         pts.add(Pt(p.getDouble(n * 3).toFloat(), p.getDouble(n * 3 + 1).toFloat(), p.getDouble(n * 3 + 2).toFloat()))
                     }
-                    i.strokes.add(Stroke(s.optString("tool", "pen"), s.optInt("c"), s.optDouble("s", 5.0).toFloat(), s.optBoolean("pr"), pts))
+                    i.strokes.add(Stroke(s.optString("tool", "pen"), s.optInt("c"), s.optDouble("s", 5.0).toFloat(), s.optBoolean("pr"), pts, opacity = s.optDouble("o", 1.0).toFloat()))
                 }
             }
             return i

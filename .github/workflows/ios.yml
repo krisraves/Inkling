@@ -1,0 +1,51 @@
+name: Build Inkling for iPhone
+
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          cd ios && xcodegen generate
+
+      - name: Build unsigned app
+        run: |
+          cd ios
+          xcodebuild -project Inkling.xcodeproj -scheme Inkling -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tee xcodebuild.log | grep -E "error:|warning: unre|BUILD" || true
+          test -d build/Build/Products/Release-iphoneos/Inkling.app
+
+      - name: Package IPA
+        run: |
+          cd ios
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Inkling.app Payload/
+          zip -qry ../Inkling.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Inkling-ipa
+          path: Inkling.ipa
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-v1.0.${{ github.run_number }}
+          name: Inkling for iPhone 1.0.${{ github.run_number }}
+          files: Inkling.ipa
+          make_latest: false
+          body: Unsigned IPA. Install with Sideloadly or AltStore using your Apple ID.

@@ -55,17 +55,32 @@ object Pen {
 
     fun draw(c: Canvas, s: Stroke) {
         if (s.clear) { c.drawColor(0, PorterDuff.Mode.CLEAR); return }
+        if (s.pts.isEmpty()) return
+        if (s.tool == "eraser") { drawRaw(c, s); return }
+        // Opacity is applied to the whole stroke at once, so overlapping bits don't get darker.
+        val a = ((if (s.tool == "marker") 0.42f else 1f) * s.opacity.coerceIn(0.05f, 1f) * 255).toInt()
+        if (a >= 255) { drawRaw(c, s); return }
+        val pad = width(s) + 4f
+        val save = c.saveLayerAlpha(
+            s.pts.minOf { it.x } - pad, s.pts.minOf { it.y } - pad,
+            s.pts.maxOf { it.x } + pad, s.pts.maxOf { it.y } + pad, a,
+        )
+        drawRaw(c, s)
+        c.restoreToCount(save)
+    }
+
+    private fun width(s: Stroke) = when (s.tool) { "marker" -> s.size * 3f; "eraser" -> s.size * 2.5f; else -> s.size }
+
+    private fun drawRaw(c: Canvas, s: Stroke) {
         val pts = s.pts
-        if (pts.isEmpty()) return
         val p = paint
         p.reset()
         p.isAntiAlias = true
         p.strokeCap = Paint.Cap.ROUND
         p.strokeJoin = Paint.Join.ROUND
         p.color = if (s.tool == "eraser") android.graphics.Color.BLACK else s.color
-        if (s.tool == "marker") p.alpha = 107
         if (s.tool == "eraser") p.xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
-        val w = when (s.tool) { "marker" -> s.size * 3f; "eraser" -> s.size * 2.5f; else -> s.size }
+        val w = width(s)
         if (pts.size == 1) {
             p.style = Paint.Style.FILL
             c.drawCircle(pts[0].x, pts[0].y, w / 2f, p)
@@ -117,6 +132,7 @@ class SketchState(val idea: Idea) {
     var tool by mutableStateOf("pen")
     var color by mutableIntStateOf(if (isLight(paperColor(idea.paper))) PRESET[1] else PRESET[0])
     var size by mutableFloatStateOf(5f)
+    var opacity by mutableFloatStateOf(1f)
     val redo = mutableStateListOf<Stroke>()
     var tick by mutableIntStateOf(0)
         private set
@@ -128,6 +144,7 @@ class SketchState(val idea: Idea) {
     private var activeTool = "pen"
     private var activeColor = 0
     private var activeSize = 5f
+    private var activeOpacity = 1f
     private var activePressure = false
 
     fun cacheFor(w: Int, h: Int): Bitmap? {
@@ -149,10 +166,10 @@ class SketchState(val idea: Idea) {
 
     private fun cacheCanvas(): Canvas? = cache?.let { Canvas(it).apply { scale(cw / CW, ch / CH) } }
 
-    fun active(): Stroke? = activePts?.let { Stroke(activeTool, activeColor, activeSize, activePressure, it) }
+    fun active(): Stroke? = activePts?.let { Stroke(activeTool, activeColor, activeSize, activePressure, it, opacity = activeOpacity) }
 
     fun begin(p: Pt, stylus: Boolean) {
-        activeTool = tool; activeColor = color; activeSize = size; activePressure = stylus
+        activeTool = tool; activeColor = color; activeSize = size; activePressure = stylus; activeOpacity = opacity
         activePts = arrayListOf(p)
         if (activeTool == "eraser") cacheCanvas()?.let { Pen.draw(it, active()!!) }
         tick++
