@@ -43,7 +43,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 <!-- ============ HOME ============ -->
 <style>
-#home{min-height:100%;padding:calc(var(--st) + 14px) 16px calc(var(--sb) + 110px)}
+#home{min-height:100%;padding:calc(var(--st) + 14px) 16px calc(var(--sb) + 150px)}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .brand{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0;position:relative;flex:1}
 .brand span{background:linear-gradient(transparent 55%,rgba(245,197,66,.55) 55%,rgba(245,197,66,.55) 88%,transparent 88%);padding:0 2px}
@@ -87,7 +87,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <input class="search" id="q" type="search" placeholder="Search ideas, notes, memos…" autocomplete="off">
   <div class="chips" id="filters"></div>
   <div id="cards"></div>
-  <button class="fab" id="newIdea" aria-label="New idea" title="New idea"><svg class="fabHeart" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 104S16 78 16 46a22 22 0 0 1 44-6 22 22 0 0 1 44 6c0 32-44 58-44 58z" fill="#ff8fc1" stroke="#fbeef4" stroke-width="3"/><path d="M60 40v44M47 55h26" stroke="#0b0709" stroke-width="7" stroke-linecap="square"/><path d="M60 22c-6-9-20-12-22-5s8 12 20 7m2-2c6-9 20-12 22-5s-8 12-20 7" fill="#ff4f9a" stroke="#fbeef4" stroke-width="2.5"/><circle cx="60" cy="22" r="5" fill="#fbeef4"/></svg></button>
+  <button class="fab" id="newIdea" title="New idea"><svg class="fabHeart" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 104S16 78 16 46a22 22 0 0 1 44-6 22 22 0 0 1 44 6c0 32-44 58-44 58z" fill="#ff8fc1" stroke="#fbeef4" stroke-width="3"/><path d="M60 40v44M47 55h26" stroke="#0b0709" stroke-width="7" stroke-linecap="square"/><path d="M60 22c-6-9-20-12-22-5s8 12 20 7m2-2c6-9 20-12 22-5s-8 12-20 7" fill="#ff4f9a" stroke="#fbeef4" stroke-width="2.5"/><circle cx="60" cy="22" r="5" fill="#fbeef4"/></svg><span class="fabLabel">+New Idea+</span></button>
 </div>
 
 <!-- ============ EDITOR ============ -->
@@ -372,25 +372,29 @@ body{background-image:
 .dots i{border-color:var(--lace)}
 .empty{padding:40px 20px}
 .empty b{font-family:var(--goth);font-weight:400;font-size:26px;color:var(--hl);margin-top:8px}
-.fab{width:96px;height:96px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;bottom:calc(var(--sb) + 22px);display:grid;place-items:center}
+.fab{width:auto;height:auto;padding:0 10px 2px;border:0;border-radius:20px;background:none;box-shadow:none;bottom:calc(var(--sb) + 14px);display:flex;flex-direction:column;align-items:center;gap:0}
+.fabLabel{font-family:var(--goth);font-size:19px;color:var(--hl);letter-spacing:.02em;white-space:nowrap;margin-top:2px;
+  text-shadow:0 0 1px #fff,1px 1px 0 #3a0f22,0 0 12px rgba(255,79,154,.6),0 0 6px var(--bg),0 0 10px var(--bg)}
 .fab:active .fabHeart{scale:.9}
 .fabHeart{width:96px;height:96px;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6)) drop-shadow(0 0 16px rgba(255,79,154,.55));
-  transform-origin:50% 55%;animation:flipHeart 3.6s infinite;transition:scale .12s}
-/* 0.8s turn (slow-fast-slow), little shake on landing, ~1s hold; then the same back upright */
+  transform-origin:50% 55%;animation:flipHeart 4.8s infinite;transition:scale .12s}
+/* 1.4s turn (smooth slow-fast-slow), damped wobble on landing, short rest; then the same back upright. 4.8s loop. */
 @keyframes flipHeart{
-  0%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.65,0,.35,1)}
-  22%{transform:rotate(180deg);animation-timing-function:ease-out}
-  24%{transform:rotate(187deg)}
-  26.5%{transform:rotate(174deg)}
-  29%{transform:rotate(184deg)}
-  31.5%{transform:rotate(178deg)}
-  34%,50%{transform:rotate(180deg);animation-timing-function:cubic-bezier(.65,0,.35,1)}
-  72%{transform:rotate(360deg);animation-timing-function:ease-out}
-  74%{transform:rotate(367deg)}
-  76.5%{transform:rotate(354deg)}
-  79%{transform:rotate(364deg)}
-  81.5%{transform:rotate(358deg)}
-  84%,100%{transform:rotate(360deg)}
+  0%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.45,.05,.55,.95)}
+  29.17%{transform:rotate(180deg);animation-timing-function:ease-in-out}
+  31.17%{transform:rotate(190.5deg);animation-timing-function:ease-in-out}
+  33.37%{transform:rotate(171deg);animation-timing-function:ease-in-out}
+  35.57%{transform:rotate(186deg);animation-timing-function:ease-in-out}
+  37.77%{transform:rotate(177deg);animation-timing-function:ease-in-out}
+  39.77%{transform:rotate(180deg);animation-timing-function:ease-in-out}
+  50%{transform:rotate(180deg);animation-timing-function:cubic-bezier(.45,.05,.55,.95)}
+  79.17%{transform:rotate(360deg);animation-timing-function:ease-in-out}
+  81.17%{transform:rotate(370.5deg);animation-timing-function:ease-in-out}
+  83.37%{transform:rotate(351deg);animation-timing-function:ease-in-out}
+  85.57%{transform:rotate(366deg);animation-timing-function:ease-in-out}
+  87.77%{transform:rotate(357deg);animation-timing-function:ease-in-out}
+  89.77%{transform:rotate(360deg);animation-timing-function:ease-in-out}
+  100%{transform:rotate(360deg)}
 }
 
 /* editor */
