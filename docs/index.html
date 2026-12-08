@@ -8,8 +8,7 @@
 <meta name="description" content="A pocket sketchbook for art ideas: sketch, notes, checklists, color palettes and voice memos with transcription.">
 <meta name="theme-color" content="#0b0709">
 <style>
-@font-face{font-family:"UnifrakturMaguntia";src:url(fonts/unifrakturmaguntia-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Grenze Gotisch";src:url(fonts/grenze-gotisch-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"New Rocker";src:url(fonts/new-rocker-latin-400-normal.woff2) format("woff2");font-weight:400 900;font-display:swap}
 @font-face{font-family:"Nunito";src:url(fonts/nunito-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Nunito";src:url(fonts/nunito-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"Nunito";src:url(fonts/nunito-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
@@ -325,7 +324,7 @@ h3:first-child{margin-top:4px}
    PICTURE: the canvas framed like a polaroid with a bow; idea cards as taped-down polaroids
    COLOUR+TYPE: ink black, baby pink, hot pink, cherry, lace white; blackletter wordmark, gothic headings, rounded body
    LAYOUT: unchanged, phone-first */
-:root{--bg:#0b0709;--panel:#1a1015;--line:#3d2632;--ink:#fbeef4;--muted:#d3a6bc;--hl:#ff8fc1;--hot:#ff4f9a;--red:#d2153a;--lace:#f7e1ec;--onhl:#1a0710;--goth:"Grenze Gotisch","UnifrakturMaguntia",Georgia,serif}
+:root{--bg:#0b0709;--panel:#1a1015;--line:#3d2632;--ink:#fbeef4;--muted:#d3a6bc;--hl:#ff8fc1;--hot:#ff4f9a;--red:#d2153a;--lace:#f7e1ec;--onhl:#1a0710;--goth:"New Rocker",Georgia,serif}
 html,body{font-family:Nunito,ui-rounded,system-ui,-apple-system,sans-serif;background-color:var(--bg)}
 body{background-image:
   radial-gradient(rgba(255,143,193,.09) 1px,transparent 1.5px),
@@ -336,7 +335,7 @@ body{background-image:
 
 /* header */
 .top{margin-bottom:6px}
-.brand{display:flex;align-items:center;gap:6px;font-family:"UnifrakturMaguntia",var(--goth);font-weight:400;font-size:52px;letter-spacing:0;line-height:1}
+.brand{display:flex;align-items:center;gap:8px;font-family:"New Rocker",Georgia,serif;font-weight:400;font-size:46px;letter-spacing:.01em;line-height:1}
 .brand span{background:none;padding:0;color:var(--hl);text-shadow:0 0 1px #fff,2px 2px 0 #3a0f22,0 0 18px rgba(255,79,154,.55)}
 .brand .bow{width:46px;height:30px;flex:none;transform:rotate(-12deg);filter:drop-shadow(0 2px 6px rgba(255,79,154,.5))}
 .ib{background:#140b10;border:1.5px solid var(--line);border-radius:50%;color:var(--hl)}
@@ -368,11 +367,11 @@ body{background-image:
 .noth{background:#140b10;background-image:radial-gradient(rgba(255,143,193,.12) 1px,transparent 1.5px);background-size:6px 6px}
 .noth p{color:var(--muted)}
 .cb{padding:9px 4px 11px}
-.ct{color:var(--onhl);font-family:var(--goth);font-weight:700;font-size:18px;line-height:1.15}
+.ct{color:var(--onhl);font-family:var(--goth);font-weight:400;font-size:17px;line-height:1.15}
 .cm{color:#9a5a78;font-weight:700}
 .dots i{border-color:var(--lace)}
 .empty{padding:40px 20px}
-.empty b{font-family:var(--goth);font-weight:700;font-size:28px;color:var(--hl);margin-top:8px}
+.empty b{font-family:var(--goth);font-weight:400;font-size:26px;color:var(--hl);margin-top:8px}
 .emptyArt{width:118px;height:118px;display:block;margin:0 auto;filter:drop-shadow(0 8px 22px rgba(255,79,154,.4))}
 .fab{background:linear-gradient(#ffc6df 0%,#ff8fc1 45%,#ff5fa6 100%);color:var(--onhl);border:2px solid #fff3f8;font-weight:900;letter-spacing:.01em;
   box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 10px 30px rgba(255,79,154,.35),0 0 0 6px rgba(11,7,9,.85)}
@@ -382,7 +381,7 @@ body{background-image:
 .ebar{border-bottom:0;background:var(--bg);position:relative}
 .ebar::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;z-index:2;pointer-events:none;
   background:radial-gradient(circle at 7px 0,var(--hl) 6px,transparent 6.5px) 0 0/14px 10px repeat-x}
-#title{font-family:var(--goth);font-weight:700;font-size:25px;color:var(--hl)}
+#title{font-family:var(--goth);font-weight:400;font-size:23px;color:var(--hl)}
 #title::placeholder{color:#7d4a63}
 .tabs{background:var(--bg);border-top:0;position:relative}
 .tabs::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px;pointer-events:none;
@@ -391,7 +390,7 @@ body{background-image:
 .tabs button.on{color:var(--hl)}
 .tabs button.on::after{content:"\2665";position:absolute;bottom:2px;font-size:9px;color:var(--hot)}
 .badge{background:var(--red)}
-h3{font-family:var(--goth);font-weight:700;font-size:20px;color:var(--hl);letter-spacing:.01em}
+h3{font-family:var(--goth);font-weight:400;font-size:19px;color:var(--hl);letter-spacing:.01em}
 h3::before{content:"\2020  ";color:var(--hot)}
 .tb{background:#140b10;border:1.5px solid var(--line);color:var(--lace);border-radius:14px}
 .tb.on{background:var(--hl);border-color:#fff3f8;color:var(--onhl);box-shadow:0 0 14px rgba(255,79,154,.45)}
@@ -431,7 +430,7 @@ h3::before{content:"\2020  ";color:var(--hot)}
 .rec.live svg{transform:scale(1.06)}
 .rec.live i{width:22px;height:22px}
 @keyframes hb{0%,100%{box-shadow:0 0 0 6px rgba(255,79,154,.15)}50%{box-shadow:0 0 0 16px rgba(255,79,154,.22)}}
-.timer{font-family:var(--goth);font-weight:700;font-size:34px;color:var(--lace)}
+.timer{font-family:var(--goth);font-weight:400;font-size:34px;color:var(--lace)}
 .memo{background:#140b10;border:1.5px dashed var(--line);border-radius:18px}
 
 /* colors tab */
@@ -444,7 +443,7 @@ h3::before{content:"\2020  ";color:var(--hot)}
 .sheet{background:#170c12;border-top:3px solid var(--hl);box-shadow:0 -12px 40px rgba(255,79,154,.18);
   background-image:radial-gradient(rgba(255,143,193,.06) 1px,transparent 1.5px);background-size:7px 7px}
 .grab{background:var(--hl);opacity:.7}
-.sheet h2{font-family:var(--goth);font-weight:700;font-size:30px;color:var(--hl)}
+.sheet h2{font-family:var(--goth);font-weight:400;font-size:28px;color:var(--hl)}
 .cs-pick,#instSteps{background:#140b10;border:1.5px solid var(--line)}
 #instSteps b{color:var(--hl)}
 #toast{background:var(--hl);color:var(--onhl);border-radius:999px;border:2px solid #fff3f8;font-weight:900}
