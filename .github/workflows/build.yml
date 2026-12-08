@@ -3,7 +3,7 @@ name: Build Inkling APK
 on:
   push:
     branches: [main]
-    paths-ignore: ['ios/**', '.github/workflows/ios.yml', 'docs/**', 'README.md', 'index.html']
+    paths-ignore: ['ios/**', '.github/workflows/ios.yml', 'docs/**', 'README.md', 'index.html', '.github/workflows/speech-model.yml']
   workflow_dispatch:
 
 permissions:

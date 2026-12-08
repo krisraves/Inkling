@@ -284,7 +284,9 @@ h3:first-child{margin-top:4px}
   <label class="btn">Import backup file<input type="file" id="importAll" accept=".json,application/json"></label>
   <p id="storageInfo"></p>
   <h3>About transcription</h3>
-  <p>Voice memos are transcribed by your phone's built-in speech recognition (the same engine as keyboard dictation). No AI chatbot or outside AI service is involved. If live transcription isn't available, the audio still saves and you can type or dictate the transcript afterward.</p>
+  <p><b>Transcribe button on saved memos:</b> uses Vosk, a free, open-source speech engine that runs entirely on your phone. It downloads once (about 40 MB, English), then works offline. Your recordings never leave the phone.</p>
+  <p><b>Words while you record:</b> use your browser's built-in speech recognition, the same as keyboard dictation. Depending on the phone, Apple or Google may process that audio.</p>
+  <p>Neither uses an AI chatbot, and every transcript can be edited.</p>
   <button class="btn" data-close>Done</button>
 </div></div>
 
@@ -793,7 +795,7 @@ function speechModel(progress){
       if(!window.Vosk)await loadScript(VOSK_JS);
       const blob=await modelBlob(progress);
       progress('Starting the speech engine…');
-      return await Vosk.createModel(URL.createObjectURL(blob));
+      return await Vosk.createModel(URL.createObjectURL(blob),-1);
     })();
     speechModelP.catch(()=>{speechModelP=null});
   }
